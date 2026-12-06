@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlumniOS | AI Assistant</title>
+    <link rel="stylesheet" href="project.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>Alumni<span>OS</span></h2>
+            <p>AI Powered Campus Ecosystem</p>
+        </div>
+
+        <button class="new-chat">+ New Conversation</button>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <nav>
+            <a href="#">▦ Dashboard</a>
+            <a href="#">♙ Alumni Directory</a>
+            <a href="#">◎ Community</a>
+            <a href="#">▣ Events</a>
+            <a href="#">♧ Mentorship</a>
+            <a href="#">▤ Jobs & Careers</a>
+            <a href="#">▥ Analytics</a>
+            <a href="#" class="active">✦ AI Assistant</a>
+        </nav>
+
+        <div class="profile">
+            <div class="avatar">A</div>
+            <div>
+                <h4>Admin User</h4>
+                <p>Administrator</p>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="header">
+
+            <div>
+                <h2>Alumni Assistant AI</h2>
+                <p>Your intelligent alumni management companion</p>
+            </div>
+
+            <div class="status">
+                <span class="status-dot"></span>
+                AI Assistant Online
+            </div>
+
+        </header>
+
+
+        <!-- CHAT CONTENT -->
+        <section class="chat-section">
+
+            <div class="welcome">
+
+                <div class="ai-icon">✦</div>
+
+                <h1>How can I help you today?</h1>
+
+                <p>
+                    Ask anything about your institution's
+                    alumni network.
+                </p>
+
+            </div>
+
+
+            <!-- SUGGESTED QUESTIONS -->
+            <div class="suggestions">
+
+                <button onclick="askQuestion('How many alumni graduated from CSE in 2024?')">
+                    <span>✦</span>
+                    How many alumni graduated from CSE in 2024?
+                </button>
+
+                <button onclick="askQuestion('Find alumni working in Chennai')">
+                    <span>✦</span>
+                    Find alumni working in Chennai
+                </button>
+
+                <button onclick="askQuestion('Show alumni who can mentor AI students')">
+                    <span>✦</span>
+                    Show alumni who can mentor AI students
+                </button>
+
+                <button onclick="askQuestion('Generate a department-wise alumni report')">
+                    <span>✦</span>
+                    Generate a department-wise alumni report
+                </button>
+
+            </div>
+
+
+            <!-- CHAT MESSAGES -->
+            <div class="messages" id="messages">
+
+                <div class="message assistant-message">
+
+                    <div class="message-icon">✦</div>
+
+                    <div class="message-content">
+                        <p>
+                            Hello! Welcome to AlumniOS AI Assistant.
+                            I can help you explore alumni information,
+                            discover mentors, find career connections
+                            and generate reports.
+                        </p>
+                        <p>What would you like to know?</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CHAT INPUT -->
+        <footer class="chat-footer">
+
+            <form id="chatForm" class="input-container">
+
+                <input
+                    type="text"
+                    id="userInput"
+                    placeholder="Ask your alumni assistant anything..."
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit" id="sendButton">
+                    Send ↑
+                </button>
+
+            </form>
+
+            <p class="disclaimer">
+                ✦ AlumniOS AI can make mistakes.
+                Verify important information.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script>
+    const messages = document.getElementById("messages");
+    const input = document.getElementById("userInput");
+    const form = document.getElementById("chatForm");
+
+    function addMessage(text, type) {
+        const message = document.createElement("div");
+        message.className = "message " +
+            (type === "user" ? "user-message" : "assistant-message");
+
+        const icon = document.createElement("div");
+        icon.className = "message-icon";
+        icon.textContent = type === "user" ? "A" : "✦";
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = text;
+
+        content.appendChild(paragraph);
+        message.appendChild(icon);
+        message.appendChild(content);
+        messages.appendChild(message);
+
+        message.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function askQuestion(question) {
+        input.value = question;
+        form.requestSubmit();
+    }
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const question = input.value.trim();
+
+        if (!question) return;
+
+        addMessage(question, "user");
+        input.value = "";
+
+        const button = document.getElementById("sendButton");
+        button.disabled = true;
+        button.textContent = "Wait...";
+
+        try {
+            const response = await fetch(
+                "http://localhost:8000/api/assistant/chat",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: question
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+
+            const data = await response.json();
+            addMessage(data.reply, "assistant");
+
+        } catch (error) {
+            addMessage(
+                "Unable to connect to AI server. Please check your backend.",
+                "assistant"
+            );
+        } finally {
+            button.disabled = false;
+            button.textContent = "Send ↑";
+        }
+    });
+</script>
+
+</body>
+</html>
